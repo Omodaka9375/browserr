@@ -18,7 +18,10 @@ tag push; asset archives and full diffs live on the
   Scudo-tagged pointers abort on every page load. The engine now uses
   jemalloc as its global allocator on Android (via servo-allocator's
   `use-jemalloc`, the same fix servoshell ships, servo#32175); jemalloc
-  mmaps its own untagged memory. Issue #3.
+  mmaps its own untagged memory. Issue #3. (NDK r23+ dropped `libgcc.a`
+  while tikv-jemalloc-sys still links `-lgcc`; the Android packaging
+  script writes a small linker shim forwarding to libunwind and clang's
+  compiler-rt builtins.)
 - **Bootstrap platform detection on Python 3.14/Termux.** Python 3.14
   reports `platform.system() == "android"` (machine `aarch64`), which
   fell into the unsupported-platform branch and exited with

@@ -36,12 +36,27 @@ export CFLAGS_aarch64_linux_android="--target=aarch64-linux-android29 --sysroot=
 export CXXFLAGS_aarch64_linux_android="--target=aarch64-linux-android29 --sysroot=$toolchain/sysroot"
 export BINDGEN_EXTRA_CLANG_ARGS_aarch64_linux_android="--target=aarch64-linux-android29 --sysroot=$toolchain/sysroot -isystem $toolchain/sysroot/usr/include/c++/v1"
 
+# NDK r23+ removed libgcc.a, but tikv-jemalloc-sys (enabled for the tagged
+# pointer fix) still emits -lgcc on Android. Provide a GNU ld script that
+# forwards to libunwind (the NDK replacement) and clang's compiler-rt
+# builtins (outline atomics). clang's --print-libgcc-file-name returns the
+# builtins archive on this NDK; the linker already searches the dir that
+# holds libunwind.a (verified via -print-search-dirs).
+gcc_compat="$root/engine/target/android-gcc-compat"
+mkdir -p "$gcc_compat"
+builtins=$("$toolchain/bin/aarch64-linux-android29-clang" --print-libgcc-file-name)
+if [ ! -f "$builtins" ]; then
+    echo "package_android.sh: clang returned no builtins archive" >&2
+    exit 1
+fi
+printf 'INPUT(-lunwind "%s")\n' "$builtins" > "$gcc_compat/libgcc.a"
+
 cargo build --release --manifest-path engine/Cargo.toml \
     --locked --target "$target" \
     --config "build.target-dir=\"$root/engine/target\"" \
     --config "target.aarch64-linux-android.linker=\"$toolchain/bin/aarch64-linux-android29-clang\"" \
     --config "target.aarch64-linux-android.ar=\"$toolchain/bin/llvm-ar\"" \
-    --config 'target.aarch64-linux-android.rustflags=["-C", "link-arg=-landroid"]'
+    --config "target.aarch64-linux-android.rustflags=[\"-C\", \"link-arg=-landroid\", \"-Lnative=$gcc_compat\"]"
 
 if [ -n "${RELEASE_VERSION:-}" ]; then
     version="${RELEASE_VERSION#v}"
