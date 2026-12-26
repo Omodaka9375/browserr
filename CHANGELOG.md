@@ -6,7 +6,7 @@ scheme is [SemVer](https://semver.org/). Releases are published by CI on
 tag push; asset archives and full diffs live on the
 [releases page](https://github.com/Omodaka9375/browserr/releases).
 
-## [1.0.4] - 2026-12-26
+## [1.0.5] - 2026-12-26
 
 ### Fixed
 

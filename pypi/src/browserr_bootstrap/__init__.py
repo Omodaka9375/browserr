@@ -52,7 +52,7 @@ import time
 import urllib.request
 import zipfile
 
-__version__ = "1.0.4"
+__version__ = "1.0.5"
 
 REPO = "Omodaka9375/browserr"
 API = "https://api.github.com"
