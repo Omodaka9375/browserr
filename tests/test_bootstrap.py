@@ -26,6 +26,10 @@ CASES = [
     ("Darwin", "x86_64", f"browserr-{V}-macos-x64.tar.gz", False),
     # Termux: Python reports Linux/aarch64 but the asset is android-arm64.
     ("Linux", "aarch64", f"browserr-{V}-android-arm64.tar.gz", True),
+    # Python 3.14+ under Termux reports system()=="android" (machine
+    # aarch64 or arm64): same android-arm64 asset, no dir sniff needed.
+    ("Android", "aarch64", f"browserr-{V}-android-arm64.tar.gz", False),
+    ("Android", "arm64", f"browserr-{V}-android-arm64.tar.gz", False),
 ]
 
 

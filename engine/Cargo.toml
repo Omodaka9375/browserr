@@ -76,6 +76,15 @@ servo = { version = "0.8.0", default-features = false, features = ["no-wgl"] }
 # NativeActivity (the plain, dependency-free one; GameActivity targets games).
 # Declaring it here unifies the feature onto the single graph copy.
 android-activity = { version = "0.6", features = ["native-activity"] }
+# Android 11+ tags heap pointers in the top byte (0xb400000000000000); mozjs
+# encodes PrivateValue pointers with JSVAL_TAG_SHIFT = 47 and asserts the
+# upper bits are zero, so any navigation panics the Script thread
+# (servo/servo#32175, our issue #3). Scudo (the system allocator) applies the
+# tag; jemalloc mmaps its own memory, which is untagged. servo-allocator is
+# already in the graph (vendored servo-paint) and its #[global_allocator]
+# therefore already applies to this binary - enabling use-jemalloc flips the
+# allocator to tikv-jemallocator on Android only. Same fix servoshell ships.
+servo-allocator = { version = "0.8", features = ["use-jemalloc"] }
 
 [target.'cfg(not(target_os = "android"))'.dependencies]
 # WebGL everywhere except android (see the common servo comment): windows

@@ -6,6 +6,25 @@ scheme is [SemVer](https://semver.org/). Releases are published by CI on
 tag push; asset archives and full diffs live on the
 [releases page](https://github.com/Omodaka9375/browserr/releases).
 
+## [Unreleased]
+
+### Fixed
+
+- **Android/Termux: any navigation panicked the Script thread** with
+  `mozjs_sys ... jsval.rs:216: assertion left == right failed
+  left: 12970366926827028480 (0xb400000000000000)`. Android 11+ tags
+  heap pointers in the top byte; mozjs encodes `PrivateValue` pointers
+  with `JSVAL_TAG_SHIFT = 47` and asserts the upper bits are zero, so
+  Scudo-tagged pointers abort on every page load. The engine now uses
+  jemalloc as its global allocator on Android (via servo-allocator's
+  `use-jemalloc`, the same fix servoshell ships, servo#32175); jemalloc
+  mmaps its own untagged memory. Issue #3.
+- **Bootstrap platform detection on Python 3.14/Termux.** Python 3.14
+  reports `platform.system() == "android"` (machine `aarch64`), which
+  fell into the unsupported-platform branch and exited with
+  `no release asset for android/aarch64`. `_platform_asset()` now maps
+  `linux`/`android` the same and accepts `aarch64`/`arm64`. Issue #3.
+
 ## [1.0.2] - 2026-11-25
 
 ### Changed
